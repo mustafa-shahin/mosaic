@@ -91,7 +91,7 @@ public sealed class SessionEndpointTests(PostgresFixture postgres, ApiFactory fa
 
     private HttpClient Client() =>
         factory.WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:Management", postgres.ConnectionString)
+                .UseSetting(PersistenceServices.ConnectionSetting, postgres.ConnectionString)
                 .UseSetting("Setup:TokenPath", postgres.SetupTokenPath))
             .CreateClient();
 }

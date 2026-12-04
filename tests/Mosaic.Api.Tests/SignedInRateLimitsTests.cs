@@ -86,7 +86,7 @@ public sealed class SignedInRateLimitsTests(PostgresFixture postgres, ApiFactory
     // a host per test, so each starts with full buckets
     private HttpClient Client() =>
         factory.WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:Management", postgres.ConnectionString)
+                .UseSetting(PersistenceServices.ConnectionSetting, postgres.ConnectionString)
                 .UseSetting("Setup:TokenPath", postgres.SetupTokenPath))
             .CreateClient();
 }

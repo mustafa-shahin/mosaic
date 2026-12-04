@@ -175,7 +175,7 @@ public sealed class AuditEndpointsTests(PostgresFixture postgres, ApiFactory fac
 
     private HttpClient Client() =>
         factory.WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:Management", postgres.ConnectionString)
+                .UseSetting(PersistenceServices.ConnectionSetting, postgres.ConnectionString)
                 .UseSetting("Setup:TokenPath", postgres.SetupTokenPath))
             .CreateClient();
 

@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Mosaic.Contracts;
 using Mosaic.Contracts.Identity;
+using Mosaic.Persistence;
 
 namespace Mosaic.Api.Tests.Identity.Sessions;
 
@@ -117,7 +118,7 @@ public sealed class SignOutEndpointTests(PostgresFixture postgres, ApiFactory fa
 
     private HttpClient Client() =>
         factory.WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:Management", postgres.ConnectionString)
+                .UseSetting(PersistenceServices.ConnectionSetting, postgres.ConnectionString)
                 .UseSetting("Setup:TokenPath", postgres.SetupTokenPath))
             .CreateClient();
 }

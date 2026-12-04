@@ -314,6 +314,82 @@ namespace Mosaic.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Mosaic.Domain.Secrets.EncryptionState", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Canary")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("canary");
+
+                    b.Property<byte[]>("CanaryKeyId")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("canary_key_id")
+                        .HasComputedColumnSql("substring(canary from 2 for 8)", true);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_encryption_state");
+
+                    b.ToTable("encryption_state", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_encryption_state_canary_key_id_length", "octet_length(canary_key_id) = 8");
+
+                            t.HasCheckConstraint("ck_encryption_state_single_row", "id = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Mosaic.Domain.Secrets.Secret", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<byte[]>("KeyId")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("key_id")
+                        .HasComputedColumnSql("substring(value from 2 for 8)", true);
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<byte[]>("Value")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_secrets");
+
+                    b.HasIndex("KeyId")
+                        .HasDatabaseName("ix_secrets_key_id");
+
+                    b.ToTable("secrets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_secrets_key_id_length", "octet_length(key_id) = 8");
+                        });
+                });
+
             modelBuilder.Entity("Mosaic.Domain.Settings.InstanceSettings", b =>
                 {
                     b.Property<int>("Id")

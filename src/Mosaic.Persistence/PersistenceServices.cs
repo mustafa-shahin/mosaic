@@ -5,6 +5,8 @@ namespace Mosaic.Persistence;
 
 public static class PersistenceServices
 {
+    public const string ConnectionSetting = "ConnectionStrings:Management";
+
     // takes the value itself, so reading configuration stays in Program
     public static IServiceCollection AddPersistence(this IServiceCollection services, string connectionString)
     {
