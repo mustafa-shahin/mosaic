@@ -5,6 +5,8 @@ public sealed record SshKeyResult
 {
     public required Guid Id { get; init; }
     public required string Name { get; init; }
+    public required string Type { get; init; }
     public required string Fingerprint { get; init; }
     public required string PublicKey { get; init; }
+    public required DateTimeOffset CreatedAt { get; init; }
 }

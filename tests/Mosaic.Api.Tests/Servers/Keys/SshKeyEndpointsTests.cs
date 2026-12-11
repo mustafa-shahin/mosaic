@@ -38,10 +38,36 @@ public sealed class SshKeyEndpointsTests(PostgresFixture postgres, ApiFactory fa
         Assert.Equal(stored.Id, key.Id);
     }
 
+    // generating a key needs core.servers.manage, but every signed-in person may read the list
+    [Fact]
+    public async Task AMemberWithoutTheRole_ReadsThePage()
+    {
+        var memberToken = await SessionOf(Member());
+
+        var response = await Send(
+            Client(), HttpMethod.Get, $"{ApiPaths.SshKeys}?{Paging.PageParameter}=3&{Paging.PageSizeParameter}=7", memberToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var page = (await response.Content.ReadFromJsonAsync<ApiResponse<PageResult<SshKeyResult>>>(MosaicJson.Options, Token))!.Data!;
+
+        // neither number is a default, so a value lost on its way from the address shows here
+        Assert.Equal(3, page.CurrentPage);
+        Assert.Equal(7, page.ItemsPerPage);
+    }
 
     private static User Owner() =>
         User.CreateOwner("bruce.wayne@example.com", "Bruce", "Wayne", "unused here", TimeProvider.System.GetUtcNow());
 
+    // until invitations exist, a member is made as an owner whose flag is then taken away
+    private static User Member()
+    {
+        var member = User.CreateOwner("clark.kent@example.com", "Clark", "Kent", "unused here", TimeProvider.System.GetUtcNow());
+
+        member.SetOwner(false);
+
+        return member;
+    }
 
     // the person and the session are written straight to the database, so no sign-in is needed
     private async Task<string> SessionOf(User user)

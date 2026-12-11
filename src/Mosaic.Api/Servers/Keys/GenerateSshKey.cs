@@ -85,7 +85,9 @@ public sealed class GenerateSshKey(
         {
             Id = sshKey.Id,
             Name = sshKey.Name,
+            Type = sshKey.Algorithm,
             Fingerprint = sshKey.Fingerprint,
+            CreatedAt = sshKey.CreatedAt,
             PublicKey = sshKey.PublicKey,
         };
     }

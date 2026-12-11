@@ -16,8 +16,9 @@ public static class SshKeyEndpoints
             .MapGroup(ApiVersions.RouteTemplate + "/" + SshKeyRoutes.Prefix)
             .HasApiVersion(ApiVersionParser.Default.Parse(ApiVersions.V1));
 
-        // the group's own path, so this is POST /v1/ssh-keys
+        // the group's own path, so these are POST and GET /v1/ssh-keys
         sshKeys.MapPost("/", GenerateSshKey);
+        sshKeys.MapGet("/", ListSshKeys);
 
         return endpoints;
     }
@@ -37,4 +38,15 @@ public static class SshKeyEndpoints
         return TypedResults.Json(ApiResponse.Ok(result), statusCode: StatusCodes.Status201Created);
     }
 
+    [AllowAnySignedIn]
+    public static async Task<ApiResponse<PageResult<SshKeyResult>>> ListSshKeys(
+        [FromServices] ListSshKeys listSshKeys,
+        CancellationToken cancellationToken,
+        [FromQuery(Name = Paging.PageParameter)] int page = Paging.FirstPage,
+        [FromQuery(Name = Paging.PageSizeParameter)] int pageSize = Paging.DefaultPageSize)
+    {
+        var request = new PageRequest { Page = page, PageSize = pageSize };
+
+        return ApiResponse.Ok(await listSshKeys.HandleAsync(request, cancellationToken));
+    }
 }

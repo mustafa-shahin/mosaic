@@ -22,6 +22,7 @@ public sealed class ShippedRoutesTests(ApiFactory factory) : IClassFixture<ApiFa
         "GET /v1/audit/filters",
         "GET /v1/audit/people",
         "POST /v1/ssh-keys",
+        "GET /v1/ssh-keys",
     ];
 
     private static readonly string VersionParameter = RoutePatternFactory.Parse(ApiVersions.RouteTemplate).Parameters.Single().Name;
