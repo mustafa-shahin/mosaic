@@ -7,6 +7,7 @@ public static class SecretsServices
         services.AddSingleton(masterKey);
         services.AddSingleton<SecretCipher>();
         services.AddHostedService<CheckEncryptionState>();
+        services.AddScoped<SecretStore>();
 
         return services;
     }

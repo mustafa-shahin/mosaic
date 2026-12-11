@@ -94,4 +94,53 @@ public sealed class AuditEntryTests
 
         Assert.NotEqual(entry1.Id, entry2.Id);
     }
+
+    [Fact]
+    public void Succeeded_WithoutFacts_HasNoDetails()
+    {
+        var withoutList = AuditEntry.Succeeded("core.ssh_key.generate", NewActor(), NewTarget(), NewAuditOrigin(), Now);
+        var withEmptyList = AuditEntry.Succeeded("core.ssh_key.generate", NewActor(), NewTarget(), NewAuditOrigin(), Now, []);
+
+        Assert.Null(withoutList.Details);
+        Assert.Null(withEmptyList.Details);
+    }
+
+    [Fact]
+    public void Succeeded_KeepsAFactAtItsLimits()
+    {
+        var fact = new AuditDetail(new string('n', AuditDetail.NameMaxLength), new string('v', AuditDetail.ValueMaxLength));
+        var entry = AuditEntry.Succeeded("core.ssh_key.generate", NewActor(), NewTarget(), NewAuditOrigin(), Now, [fact]);
+
+        Assert.NotNull(entry.Details);
+        Assert.Equal(fact, Assert.Single(entry.Details));
+    }
+
+    [Fact]
+    public void Succeeded_KeepsItsOwnCopyOfTheFacts()
+    {
+        List<AuditDetail> facts = [new("core.ssh_key.fingerprint", "SHA256:abc")];
+        var entry = AuditEntry.Succeeded("core.ssh_key.generate", NewActor(), NewTarget(), NewAuditOrigin(), Now, facts);
+
+        facts.Add(new AuditDetail("core.ssh_key.fingerprint", "SHA256:def"));
+
+        Assert.NotNull(entry.Details);
+        Assert.Single(entry.Details);
+    }
+
+    public static TheoryData<string, string> BrokenFacts() => new()
+    {
+        { "", "SHA256:abc" },
+        { new string('n', AuditDetail.NameMaxLength + 1), "SHA256:abc" },
+        { "core.ssh_key.fingerprint", "   " },
+        { "core.ssh_key.fingerprint", new string('v', AuditDetail.ValueMaxLength + 1) },
+    };
+
+    // a fact comes from code, so a broken one is a bug that must stop the save
+    [Theory]
+    [MemberData(nameof(BrokenFacts))]
+    public void Succeeded_RefusesABrokenFact(string name, string value)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => AuditEntry.Succeeded(
+            "core.ssh_key.generate", NewActor(), NewTarget(), NewAuditOrigin(), Now, [new AuditDetail(name, value)]));
+    }
 }

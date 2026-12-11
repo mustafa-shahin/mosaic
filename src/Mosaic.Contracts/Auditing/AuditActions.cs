@@ -8,4 +8,5 @@ public static class AuditActions
     public const string SignIn = "core.auth.sign_in";
     public const string SignOut = "core.auth.sign_out";
     public const string SignOutEverywhere = "core.auth.sign_out_everywhere";
+    public const string GenerateSshKey = "core.ssh_key.generate";
 }

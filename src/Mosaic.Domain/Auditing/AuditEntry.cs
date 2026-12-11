@@ -35,6 +35,8 @@ public sealed class AuditEntry
 
     public string? TargetName { get; private set; }
 
+    public List<AuditDetail>? Details { get; private set; }
+
     public IPAddress? IPAddress { get; private set; }
 
     public string CorrelationId { get; private set; } = null!;
@@ -44,8 +46,9 @@ public sealed class AuditEntry
         AuditActor? actor,
         AuditTarget? target,
         AuditOrigin origin,
-        DateTimeOffset now)
-        => Create(action, AuditOutcome.Succeeded, null, actor, target, origin, now);
+        DateTimeOffset now,
+        IReadOnlyList<AuditDetail>? details = null)
+        => Create(action, AuditOutcome.Succeeded, null, actor, target, origin, now, details);
 
     public static AuditEntry Failed(
         string action,
@@ -54,7 +57,7 @@ public sealed class AuditEntry
         AuditTarget? target,
         AuditOrigin origin,
         DateTimeOffset now)
-        => Create(action, AuditOutcome.Failed, errorCode, actor, target, origin, now);
+        => Create(action, AuditOutcome.Failed, errorCode, actor, target, origin, now, null);
 
     private static AuditEntry Create(
         string action,
@@ -63,7 +66,8 @@ public sealed class AuditEntry
         AuditActor? actor,
         AuditTarget? target,
         AuditOrigin origin,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        IReadOnlyList<AuditDetail>? details)
         => new()
         {
             Id = Guid.CreateVersion7(),
@@ -79,7 +83,29 @@ public sealed class AuditEntry
             TargetName = target?.Name,
             IPAddress = origin.IPAddress,
             CorrelationId = origin.CorrelationId,
+            Details = DetailsToStore(details),
         };
+
+    private static List<AuditDetail>? DetailsToStore(IReadOnlyList<AuditDetail>? details)
+    {
+        // an empty list is stored as NULL too, so details IS NOT NULL finds every row with facts
+        if (details is null || details.Count == 0)
+        {
+            return null;
+        }
+
+        // the database checks nothing inside jsonb, so each fact is checked here
+        foreach (var detail in details)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(detail.Name);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(detail.Name.Length, AuditDetail.NameMaxLength);
+            ArgumentException.ThrowIfNullOrWhiteSpace(detail.Value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(detail.Value.Length, AuditDetail.ValueMaxLength);
+        }
+
+        // a copy, so a later change to the caller's list cannot change the row
+        return [.. details];
+    }
 }
 
 public enum AuditOutcome
@@ -93,3 +119,9 @@ public sealed record AuditActor(Guid Id, string Name, string Email);
 public sealed record AuditTarget(string Type, Guid Id, string Name);
 
 public sealed record AuditOrigin(IPAddress? IPAddress, string CorrelationId);
+
+public sealed record AuditDetail(string Name, string Value)
+{
+    public const int NameMaxLength = 100;
+    public const int ValueMaxLength = 500;
+}

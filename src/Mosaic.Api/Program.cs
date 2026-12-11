@@ -9,6 +9,8 @@ using Mosaic.Api.Health;
 using Mosaic.Api.Identity;
 using Mosaic.Api.Identity.Sessions;
 using Mosaic.Api.Secrets;
+using Mosaic.Api.Servers;
+using Mosaic.Api.Servers.Keys;
 using Mosaic.Contracts;
 using Mosaic.Persistence;
 
@@ -28,6 +30,7 @@ builder.Services.AddSecrets(MasterKey.Read(builder.Configuration));
 
 builder.Services.AddPermissions();
 builder.Services.AddAuditing();
+builder.Services.AddServers();
 
 // the default is next to the API, so a recreated container writes a new token and the copied one stops working
 builder.Services.AddAccounts(
@@ -81,5 +84,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealth();
 app.MapIdentity();
 app.MapAuditing();
+app.MapSshKeys();
 
 app.Run();

@@ -24,6 +24,8 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
 
         builder.Property(auditEntry => auditEntry.Outcome).HasConversion<string>();
 
+        builder.ComplexCollection(auditEntry => auditEntry.Details, details => details.ToJson());
+
         var outcomes = string.Join(", ", Enum.GetNames<AuditOutcome>().Select(name => $"'{name}'"));
 
         builder.ToTable(table => table.HasCheckConstraint("ck_audit_entries_outcome", $"outcome IN ({outcomes})"));
