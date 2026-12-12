@@ -136,6 +136,30 @@ public sealed class GenerateSshKeyTests(PostgresFixture postgres)
         Assert.Equal(owner.Id, row.ActorId);
     }
 
+    // the stored name differs only in case, so a check on the name as typed would miss it and leave it to the index
+    [Fact]
+    public async Task ANameTakenInAnotherCase_IsRefusedWithItsRow()
+    {
+        await postgres.ResetAsync(Token);
+        var owner = await Seed(Owner());
+        await Generate(owner.Id, "Backup key");
+
+        var refusal = await Assert.ThrowsAsync<ValidationException>(() => Generate(owner.Id, "backup KEY"));
+
+        Assert.Equal(ErrorCodes.AlreadyTaken, Assert.Single(refusal.FieldErrors["name"]).Code);
+
+        var row = Assert.Single(await postgres.AuditRowsAsync(Token), entry => entry.Outcome == AuditOutcome.Failed);
+
+        Assert.Equal(AuditActions.GenerateSshKey, row.Action);
+        Assert.Equal(ErrorCodes.ValidationFailed, row.ErrorCode);
+        Assert.Equal(owner.Id, row.ActorId);
+
+        await using var scope = postgres.CreateScope();
+
+        Assert.Equal("Backup key", (await Context(scope).SshKeys.SingleAsync(Token)).Name);
+        Assert.Equal(1, await Context(scope).Secrets.CountAsync(Token));
+    }
+
     private static User Owner() =>
         User.CreateOwner("bruce.wayne@example.com", "Bruce", "Wayne", "unused by this use case", Now);
 

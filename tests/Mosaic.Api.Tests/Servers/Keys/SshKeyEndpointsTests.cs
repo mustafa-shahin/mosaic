@@ -38,6 +38,26 @@ public sealed class SshKeyEndpointsTests(PostgresFixture postgres, ApiFactory fa
         Assert.Equal(stored.Id, key.Id);
     }
 
+    // the desktop shows a field's error under that field, so the code must arrive on "name"
+    [Fact]
+    public async Task ATakenName_Is400WithTheFieldError()
+    {
+        var ownerToken = await SessionOf(Owner());
+        var client = Client();
+        var first = JsonContent.Create(new GenerateSshKeyRequest { Name = "Deploy key" }, options: MosaicJson.Options);
+        var second = JsonContent.Create(new GenerateSshKeyRequest { Name = "DEPLOY KEY" }, options: MosaicJson.Options);
+
+        Assert.Equal(HttpStatusCode.Created, (await Send(client, HttpMethod.Post, ApiPaths.SshKeys, ownerToken, first)).StatusCode);
+
+        var response = await Send(client, HttpMethod.Post, ApiPaths.SshKeys, ownerToken, second);
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse>(MosaicJson.Options, Token);
+        var error = Assert.Single(body!.Error!.FieldErrors!["name"]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(ErrorCodes.ValidationFailed, body.Error.Code);
+        Assert.Equal(ErrorCodes.AlreadyTaken, error.Code);
+    }
+
     // generating a key needs core.servers.manage, but every signed-in person may read the list
     [Fact]
     public async Task AMemberWithoutTheRole_ReadsThePage()

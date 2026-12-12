@@ -45,7 +45,7 @@
   "core.user": "Benutzer",
   "error.account_inactive": "Dieses Konto ist nicht aktiv. Bitten Sie einen Eigentümer, es zu aktivieren.",
   "error.account_locked": "Das Konto war nach zu vielen fehlgeschlagenen Versuchen gesperrt.",
-  "error.already_taken": "Diese E-Mail-Adresse ist bereits registriert.",
+  "error.already_taken": "Diese Angabe ist bereits vergeben.",
   "error.common_password": "Dieses Passwort ist zu leicht zu erraten. Es ist ein häufig verwendetes Passwort oder nur Ihr Name, Ihre E-Mail-Adresse oder das Wort Mosaic mit Zahlen oder Zeichen davor oder dahinter. Ein Satz aus mehreren Wörtern ist leicht zu merken und schwer zu erraten.",
   "error.invalid_character": "Diese Angabe enthält ein Zeichen, das nicht erlaubt ist, zum Beispiel einen Zeilenumbruch oder einen Tabulator.",
   "error.invalid_credentials": "Die E-Mail-Adresse oder das Passwort ist falsch. Zu viele Versuche sperren das Konto für eine Weile.",

@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
+using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
 using Mosaic.Api.Authorization;
 using Mosaic.Api.Secrets;
 using Mosaic.Api.Ssh;
@@ -44,6 +46,20 @@ public sealed class GenerateSshKey(
             }
 
             validator.Validate(trimmed).ThrowIfInvalid();
+
+            // the unique index also refuses a taken name, but only at the save, after the key is made;
+            // checked here, the normal case gets a clear refusal and its audit row
+            var lowerName = trimmed.Name!.ToLowerInvariant();
+            if (await database.SshKeys.AnyAsync(key => key.LowerName == lowerName, cancellationToken))
+            {
+                var taken = new ValidationFailure
+                {
+                    PropertyName = nameof(trimmed.Name),
+                    ErrorCode = ErrorCodes.AlreadyTaken,
+                };
+
+                new ValidationResult([taken]).ThrowIfInvalid();
+            }
         }
         catch (MosaicException refusal)
         {
