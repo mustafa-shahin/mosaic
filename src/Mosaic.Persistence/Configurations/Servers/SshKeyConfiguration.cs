@@ -23,10 +23,10 @@ internal sealed class SshKeyConfiguration : IEntityTypeConfiguration<SshKey>
         builder.HasIndex(sshKey => sshKey.Fingerprint)
             .IsUnique();
 
-        // restrict, so the database refuses to delete a secret that a key still uses
+        // one secret per key, and restrict, so the database refuses to delete a secret that a key still uses
         builder.HasOne<Secret>()
-            .WithMany()
-            .HasForeignKey(sshKey => sshKey.PrivateKeySecretId)
+            .WithOne()
+            .HasForeignKey<SshKey>(sshKey => sshKey.PrivateKeySecretId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

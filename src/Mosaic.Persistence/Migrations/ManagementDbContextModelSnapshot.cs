@@ -463,6 +463,7 @@ namespace Mosaic.Persistence.Migrations
                         .HasDatabaseName("ix_ssh_keys_lower_name");
 
                     b.HasIndex("PrivateKeySecretId")
+                        .IsUnique()
                         .HasDatabaseName("ix_ssh_keys_private_key_secret_id");
 
                     b.ToTable("ssh_keys", (string)null);
@@ -523,8 +524,8 @@ namespace Mosaic.Persistence.Migrations
             modelBuilder.Entity("Mosaic.Domain.Servers.SshKey", b =>
                 {
                     b.HasOne("Mosaic.Domain.Secrets.Secret", null)
-                        .WithMany()
-                        .HasForeignKey("PrivateKeySecretId")
+                        .WithOne()
+                        .HasForeignKey("Mosaic.Domain.Servers.SshKey", "PrivateKeySecretId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_ssh_keys_secrets_private_key_secret_id");
