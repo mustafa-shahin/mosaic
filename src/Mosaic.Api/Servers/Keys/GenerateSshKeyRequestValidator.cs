@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using Mosaic.Api.Validation;
 using Mosaic.Contracts;
@@ -17,10 +18,11 @@ public sealed class GenerateSshKeyRequestValidator : AbstractValidator<GenerateS
             .NotEmpty().WithErrorCode(ErrorCodes.Required)
             .SetValidator(new CodePointLengthValidator<GenerateSshKeyRequest>(0, SshKey.NameMaxLength))
             .WithErrorCode(ErrorCodes.TooLong)
-            .Must(HaveNoControlCharacter).WithErrorCode(ErrorCodes.InvalidCharacter);
+            .Must(HaveNoControlCharacterOrLineBreak).WithErrorCode(ErrorCodes.InvalidCharacter);
     }
 
     // a name is shown on one line, a line break or a tab would break it
-    private static bool HaveNoControlCharacter(string? value) =>
-        value is null || !value.Any(char.IsControl);
+    private static bool HaveNoControlCharacterOrLineBreak(string? value) =>
+        value is null || !value.Any(character => char.GetUnicodeCategory(character)
+            is UnicodeCategory.Control or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator);
 }

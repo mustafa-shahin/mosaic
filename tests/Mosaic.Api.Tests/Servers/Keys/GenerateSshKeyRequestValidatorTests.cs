@@ -48,7 +48,9 @@ public sealed class GenerateSshKeyRequestValidatorTests
     [InlineData("Deploy\nkey")]
     [InlineData("Deploy\tkey")]
     [InlineData("Deploy\0key")]
-    public void AControlCharacter_IsAnInvalidCharacter(string name)
+    [InlineData("Deploy\u2028key")]
+    [InlineData("Deploy\u2029key")]
+    public void AControlCharacterOrLineBreak_IsAnInvalidCharacter(string name)
     {
         var failure = Assert.Single(Validate(name).Errors);
 
