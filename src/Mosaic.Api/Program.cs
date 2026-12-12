@@ -8,6 +8,9 @@ using Mosaic.Api.Authorization;
 using Mosaic.Api.Health;
 using Mosaic.Api.Identity;
 using Mosaic.Api.Identity.Sessions;
+using Mosaic.Api.Secrets;
+using Mosaic.Api.Servers;
+using Mosaic.Api.Servers.Keys;
 using Mosaic.Contracts;
 using Mosaic.Persistence;
 
@@ -18,13 +21,16 @@ var builder = WebApplication.CreateBuilder(args);
 var trustedNetworks = TrustedProxies.Read(builder.Configuration, builder.Environment);
 
 builder.Services.AddPersistence(
-    builder.Configuration.GetConnectionString("Management")
+    builder.Configuration[PersistenceServices.ConnectionSetting]
     ?? throw new InvalidOperationException(
-        "ConnectionStrings:Management is not configured. appsettings.Development.json carries the "
+        $"{PersistenceServices.ConnectionSetting} is not configured. appsettings.Development.json carries the "
         + "local one; elsewhere it arrives as the ConnectionStrings__Management variable."));
+
+builder.Services.AddSecrets(MasterKey.Read(builder.Configuration));
 
 builder.Services.AddPermissions();
 builder.Services.AddAuditing();
+builder.Services.AddServers();
 
 // the default is next to the API, so a recreated container writes a new token and the copied one stops working
 builder.Services.AddAccounts(
@@ -78,5 +84,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealth();
 app.MapIdentity();
 app.MapAuditing();
+app.MapSshKeys();
 
 app.Run();

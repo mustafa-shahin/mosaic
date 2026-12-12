@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Mosaic.Domain.Common;
+using Mosaic.Domain.Secrets;
 using Mosaic.Persistence;
 
 namespace Mosaic.Api.Tests;
@@ -48,5 +49,36 @@ public sealed class ModelDriftTests : IDisposable
             .ToList();
 
         Assert.True(unfiltered.Count == 0, $"No query filter on: {string.Join(", ", unfiltered)}");
+    }
+
+    // a secret is kept only sealed in secrets, so another column named like one would hold a secret in the clear
+    [Fact]
+    public void NoColumnOutsideSecretsIsNamedLikeASecret()
+    {
+        string[] secretWords = ["password", "secret", "token", "private_key", "passphrase"];
+
+        // hashes are not secrets, and encrypted_totp_secret stays empty until TOTP keeps its secret in secrets
+        string[] notSecrets = ["session_tokens.token_hash", "users.encrypted_totp_secret", "users.password_hash"];
+
+        var found = new List<string>();
+
+        foreach (var entity in _context.Model.GetEntityTypes())
+        {
+            foreach (var property in entity.GetProperties())
+            {
+                var columnName = property.GetColumnName();
+                var column = $"{entity.GetTableName()}.{columnName}";
+                var namedLikeASecret = secretWords.Any(word => columnName.Contains(word, StringComparison.Ordinal));
+                var pointsToSecrets = property.GetContainingForeignKeys()
+                    .Any(foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(Secret));
+
+                if (namedLikeASecret && !pointsToSecrets && !notSecrets.Contains(column))
+                {
+                    found.Add(column);
+                }
+            }
+        }
+
+        Assert.True(found.Count == 0, $"Named like a secret, outside secrets: {string.Join(", ", found)}");
     }
 }

@@ -48,7 +48,13 @@ public sealed class PostgresFixture : IAsyncLifetime
         await using var scope = CreateScope();
 
         await scope.ServiceProvider.GetRequiredService<ManagementDbContext>().Database
-            .ExecuteSqlRawAsync("DELETE FROM users; DELETE FROM instance_settings; DELETE FROM audit_entries", cancellationToken);
+            .ExecuteSqlRawAsync("DELETE FROM users;" +
+            " DELETE FROM instance_settings;" +
+            " DELETE FROM audit_entries;" +
+            " DELETE FROM ssh_keys;" +
+            " DELETE FROM secrets;" +
+            " DELETE FROM encryption_state",
+            cancellationToken);
 
         // a file that exists is read, not replaced, so every request can carry the known token
         await File.WriteAllTextAsync(SetupTokenPath, SetupToken, cancellationToken);

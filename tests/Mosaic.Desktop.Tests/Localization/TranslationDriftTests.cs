@@ -71,12 +71,16 @@ public sealed partial class TranslationDriftTests
 
     // the audit screen shows these codes in words; one with no words shows as the bare code
     [Fact]
-    public void EveryAuditActionAndTargetHasAnEnglishWord()
+    public void EveryAuditCodeHasAnEnglishWord()
     {
         var english = Strings(LanguageCatalog.DefaultCode);
         var missing = new List<string>();
 
-        foreach (var code in ConstantsOf(typeof(AuditActions)).Concat(ConstantsOf(typeof(AuditTargets))))
+        var codes = ConstantsOf(typeof(AuditActions))
+            .Concat(ConstantsOf(typeof(AuditTargets)))
+            .Concat(ConstantsOf(typeof(AuditDetailNames)));
+
+        foreach (var code in codes)
         {
             if (!english.ContainsKey(code))
             {

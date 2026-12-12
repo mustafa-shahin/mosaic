@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Mosaic.Contracts;
 using Mosaic.Contracts.Identity;
+using Mosaic.Persistence;
 
 namespace Mosaic.Api.Tests.Identity.Registration;
 
@@ -77,7 +78,7 @@ public sealed class RulesEndpointTests(PostgresFixture postgres, ApiFactory fact
 
     private HttpClient Client() =>
         factory.WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:Management", postgres.ConnectionString)
+                .UseSetting(PersistenceServices.ConnectionSetting, postgres.ConnectionString)
                 .UseSetting("Setup:TokenPath", postgres.SetupTokenPath))
             .CreateClient();
 }
