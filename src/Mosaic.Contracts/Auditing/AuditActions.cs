@@ -4,6 +4,7 @@ namespace Mosaic.Contracts.Auditing;
 // rows saved before the change keep the old value, and a filter for the new value does not find them
 public static class AuditActions
 {
+    public const string AccessDenied = "core.access.denied";
     public const string Register = "core.auth.register";
     public const string SignIn = "core.auth.sign_in";
     public const string SignOut = "core.auth.sign_out";

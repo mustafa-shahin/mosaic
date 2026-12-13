@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Mosaic.Api.Authorization;
 using Mosaic.Api.Secrets;
 using Mosaic.Api.Servers.Keys;
 using Mosaic.Api.Validation;
@@ -12,7 +11,6 @@ using Mosaic.Contracts;
 using Mosaic.Contracts.Auditing;
 using Mosaic.Contracts.Servers;
 using Mosaic.Domain.Auditing;
-using Mosaic.Domain.Errors;
 using Mosaic.Domain.Identity;
 using Mosaic.Persistence;
 
@@ -78,48 +76,6 @@ public sealed class GenerateSshKeyTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AMemberWithoutTheRole_IsRefusedWithItsRow()
-    {
-        await postgres.ResetAsync(Token);
-        var member = await Seed(Member());
-
-        var refusal = await Assert.ThrowsAsync<NotPermittedException>(() => Generate(member.Id, "Deploy key"));
-
-        Assert.Equal(ErrorCodes.NotPermitted, refusal.Code);
-
-        var row = Assert.Single(await postgres.AuditRowsAsync(Token));
-
-        Assert.Equal(AuditActions.GenerateSshKey, row.Action);
-        Assert.Equal(AuditOutcome.Failed, row.Outcome);
-        Assert.Equal(ErrorCodes.NotPermitted, row.ErrorCode);
-        Assert.Equal(member.Id, row.ActorId);
-        Assert.Null(row.TargetType);
-
-        await using var scope = postgres.CreateScope();
-
-        Assert.False(await Context(scope).SshKeys.AnyAsync(Token));
-        Assert.False(await Context(scope).Secrets.AnyAsync(Token));
-    }
-
-    // the owner passes without a role, so only a member whose permission comes from a role needs the roles loaded
-    [Fact]
-    public async Task AMemberWhoseRoleGrantsIt_GeneratesAKey()
-    {
-        await postgres.ResetAsync(Token);
-        var member = Member();
-        member.AddRole(Role.Create("Server managers", null, [CorePermissions.ManageServers], Now));
-        await Seed(member);
-
-        var result = await Generate(member.Id, "Deploy key");
-
-        var row = Assert.Single(await postgres.AuditRowsAsync(Token));
-
-        Assert.Equal(AuditOutcome.Succeeded, row.Outcome);
-        Assert.Equal(member.Id, row.ActorId);
-        Assert.Equal(result.Id, row.TargetId);
-    }
-
-    [Fact]
     public async Task AnEmptyName_IsRefusedWithItsRow()
     {
         await postgres.ResetAsync(Token);
@@ -162,16 +118,6 @@ public sealed class GenerateSshKeyTests(PostgresFixture postgres)
 
     private static User Owner() =>
         User.CreateOwner("bruce.wayne@example.com", "Bruce", "Wayne", "unused by this use case", Now);
-
-    // until invitations exist, a member is made as an owner whose flag is then taken away
-    private static User Member()
-    {
-        var member = User.CreateOwner("clark.kent@example.com", "Clark", "Kent", "unused by this use case", Now);
-
-        member.SetOwner(false);
-
-        return member;
-    }
 
     private async Task<User> Seed(User user)
     {

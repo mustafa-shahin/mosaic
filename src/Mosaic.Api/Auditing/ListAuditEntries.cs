@@ -16,9 +16,7 @@ public sealed class ListAuditEntries(
         validator.Validate(request).ThrowIfInvalid();
         filterValidator.Validate(filter).ThrowIfInvalid();
 
-        // CheckSession loaded this row earlier in the same request, so Find returns it without a query
-        var caller = await database.Users.FindAsync([callerId], cancellationToken)
-            ?? throw new InvalidOperationException($"User {callerId} passed the session check but was not found.");
+        var caller = await database.Users.FindCallerAsync(callerId, cancellationToken);
 
         // nothing is sent to the database here: the count and the page below both start from this one description
         IQueryable<AuditEntry> entries = database.AuditEntries;

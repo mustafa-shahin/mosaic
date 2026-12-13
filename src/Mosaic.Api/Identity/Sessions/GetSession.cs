@@ -7,9 +7,7 @@ public sealed class GetSession(ManagementDbContext database)
 {
     public async Task<SessionResult> HandleAsync(Guid userId, CancellationToken cancellationToken)
     {
-        // CheckSession loaded this row earlier in the same request, so Find returns it without a query
-        var user = await database.Users.FindAsync([userId], cancellationToken)
-            ?? throw new InvalidOperationException($"User {userId} passed the session check but was not found.");
+        var user = await database.Users.FindCallerAsync(userId, cancellationToken);
 
         return UserMapper.ToSessionResult(user);
     }

@@ -30,12 +30,7 @@ public sealed partial class MosaicExceptionHandler(
 
         httpContext.Response.StatusCode = StatusFor(exception);
 
-        var response = ApiResponse.Fail(Describe(exception)) with
-        {
-            TraceId = httpContext.CorrelationId()
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(response, MosaicJson.Options, cancellationToken);
+        await httpContext.WriteErrorAsync(Describe(exception));
 
         return true;
     }

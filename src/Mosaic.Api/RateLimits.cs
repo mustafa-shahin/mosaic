@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
-using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Mosaic.Contracts;
@@ -56,8 +55,7 @@ internal static partial class RateLimits
     }
 
     // UseAuthentication runs before the limiter, so a request with a session carries its person here; an open endpoint checks no token
-    internal static string? PersonKey(HttpContext context) =>
-        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId ? PersonKeyPrefix + userId : null;
+    internal static string? PersonKey(HttpContext context) => context.User.FindCallerId() is { } callerId ? PersonKeyPrefix + callerId : null;
 
     internal static string ClientKey(HttpContext context)
     {
@@ -104,12 +102,7 @@ internal static partial class RateLimits
 
         LogRefusal(logger);
 
-        var response = ApiResponse.Fail(new ApiError { Code = ErrorCodes.TooManyRequests }) with
-        {
-            TraceId = httpContext.CorrelationId()
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(response, MosaicJson.Options, cancellationToken);
+        await httpContext.WriteErrorAsync(new ApiError { Code = ErrorCodes.TooManyRequests });
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Request refused with " + ErrorCodes.TooManyRequests)]

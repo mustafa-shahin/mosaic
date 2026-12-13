@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
-using Mosaic.Api.Authorization;
 using Mosaic.Api.Secrets;
 using Mosaic.Api.Ssh;
 using Mosaic.Api.Validation;
@@ -29,22 +28,13 @@ public sealed class GenerateSshKey(
         var trimmed = Trim(request);
         var now = clock.GetUtcNow();
 
-        // CheckSession loaded this row earlier in the same request, so Find returns it without a query
-        var caller = await database.Users.FindAsync([callerId], cancellationToken)
-            ?? throw new InvalidOperationException($"User {callerId} passed the session check but was not found.");
-
-        await database.Entry(caller).Collection(user => user.Roles).LoadAsync(cancellationToken);
+        var caller = await database.Users.FindCallerAsync(callerId, cancellationToken);
 
         var auditActor = new AuditActor(callerId, caller.FullName, caller.Email);
 
         // each check refuses with a MosaicException, a ValidationException too, so this one catch writes every refusal's row
         try
         {
-            if (!caller.ResolvePermissions().Has(CorePermissions.ManageServers))
-            {
-                throw new NotPermittedException(ErrorCodes.NotPermitted);
-            }
-
             validator.Validate(trimmed).ThrowIfInvalid();
 
             // the unique index also refuses a taken name, but only at the save, after the key is made;

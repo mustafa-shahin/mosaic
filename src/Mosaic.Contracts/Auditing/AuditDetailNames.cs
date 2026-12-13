@@ -5,4 +5,6 @@ namespace Mosaic.Contracts.Auditing;
 public static class AuditDetailNames
 {
     public const string Fingerprint = "core.ssh_key.fingerprint";
+    public const string Permission = "core.access.permission";
+    public const string Request = "core.access.request";
 }

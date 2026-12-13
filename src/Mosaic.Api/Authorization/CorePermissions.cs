@@ -5,27 +5,41 @@ namespace Mosaic.Api.Authorization;
 // No key for user administration (even listing users), editing roles or wiping the database, so no role can grant them.
 public static class CorePermissions
 {
-    public static readonly Permission ViewProjects = new("core.projects.view");
-    public static readonly Permission ManageProjects = new("core.projects.manage");
+    public const string ViewProjectsKey = "core.projects.view";
+    public static readonly Permission ViewProjects = new(ViewProjectsKey);
+    public const string ManageProjectsKey = "core.projects.manage";
+    public static readonly Permission ManageProjects = new(ManageProjectsKey);
 
-    public static readonly Permission ViewServers = new("core.servers.view");
-    public static readonly Permission ManageServers = new("core.servers.manage");
+    public const string ViewServersKey = "core.servers.view";
+    public static readonly Permission ViewServers = new(ViewServersKey);
+    public const string ManageServersKey = "core.servers.manage";
+    public static readonly Permission ManageServers = new(ManageServersKey);
 
-    public static readonly Permission ViewApps = new("core.apps.view");
-    public static readonly Permission ManageApps = new("core.apps.manage");
+    public const string ViewAppsKey = "core.apps.view";
+    public static readonly Permission ViewApps = new(ViewAppsKey);
+    public const string ManageAppsKey = "core.apps.manage";
+    public static readonly Permission ManageApps = new(ManageAppsKey);
 
     // Provision creates an app on a server and Deploy only touches one that exists, so a role can grant deploying alone.
-    public static readonly Permission Provision = new("core.apps.provision");
-    public static readonly Permission Deploy = new("core.apps.deploy");
-    public static readonly Permission PlaceDeploymentLock = new("core.apps.lock");
+    public const string ProvisionKey = "core.apps.provision";
+    public static readonly Permission Provision = new(ProvisionKey);
+    public const string DeployKey = "core.apps.deploy";
+    public static readonly Permission Deploy = new(DeployKey);
+    public const string PlaceDeploymentLockKey = "core.apps.lock";
+    public static readonly Permission PlaceDeploymentLock = new(PlaceDeploymentLockKey);
 
-    public static readonly Permission ViewSecrets = new("core.secrets.view");
+    public const string ViewSecretsKey = "core.secrets.view";
+    public static readonly Permission ViewSecrets = new(ViewSecretsKey);
 
-    public static readonly Permission ViewSystem = new("core.system.view");
-    public static readonly Permission ManageSystem = new("core.system.manage");
-    public static readonly Permission ManageIntegrations = new("core.integrations.manage");
+    public const string ViewSystemKey = "core.system.view";
+    public static readonly Permission ViewSystem = new(ViewSystemKey);
+    public const string ManageSystemKey = "core.system.manage";
+    public static readonly Permission ManageSystem = new(ManageSystemKey);
+    public const string ManageIntegrationsKey = "core.integrations.manage";
+    public static readonly Permission ManageIntegrations = new(ManageIntegrationsKey);
 
-    public static readonly Permission ViewAudit = new("core.audit.view");
+    public const string ViewAuditKey = "core.audit.view";
+    public static readonly Permission ViewAudit = new(ViewAuditKey);
 
     public static IReadOnlyList<Permission> All { get; } =
     [

@@ -14,8 +14,7 @@ public sealed class SignOutUser(ManagementDbContext database, TimeProvider clock
         var session = await database.SessionTokens.FindAsync([sessionId], cancellationToken)
             ?? throw new InvalidOperationException($"Session {sessionId} passed the session check but was not found.");
 
-        var user = await database.Users.FindAsync([session.UserId], cancellationToken)
-            ?? throw new InvalidOperationException($"User {session.UserId} not found.");
+        var user = await database.Users.FindCallerAsync(session.UserId, cancellationToken);
 
         var auditActor = new AuditActor(user.Id, user.FullName, user.Email);
         var auditTarget = new AuditTarget(AuditTargets.User, user.Id, user.FullName);

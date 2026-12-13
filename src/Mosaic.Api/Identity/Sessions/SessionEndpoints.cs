@@ -43,7 +43,7 @@ public static class SessionEndpoints
         CancellationToken cancellationToken)
     {
         // the authentication handler put the person's id here once the token passed CheckSession
-        var userId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = user.CallerId();
 
         var result = await getSession.HandleAsync(userId, cancellationToken);
 
@@ -72,7 +72,7 @@ public static class SessionEndpoints
         [FromServices] SignOutEverywhere signOutEverywhere,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = user.CallerId();
 
         await signOutEverywhere.HandleAsync(userId, httpContext.AuditOrigin(), cancellationToken);
 
