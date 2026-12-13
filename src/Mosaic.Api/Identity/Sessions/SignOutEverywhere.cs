@@ -8,9 +8,7 @@ public sealed class SignOutEverywhere(ManagementDbContext database, TimeProvider
 {
     public async Task HandleAsync(Guid userId, AuditOrigin auditOrigin, CancellationToken cancellationToken)
     {
-        // CheckSession loaded this row earlier in the same request, so Find returns it without a query
-        var user = await database.Users.FindAsync([userId], cancellationToken)
-            ?? throw new InvalidOperationException($"User {userId} passed the session check but was not found.");
+        var user = await database.Users.FindCallerAsync(userId, cancellationToken);
 
         var now = clock.GetUtcNow();
 

@@ -127,6 +127,16 @@ public sealed class AuditEntryTests
         Assert.Single(entry.Details);
     }
 
+    [Fact]
+    public void Failed_KeepsItsFacts()
+    {
+        var fact = new AuditDetail("core.access.permission", "core.servers.manage");
+        var entry = AuditEntry.Failed("core.access.denied", "error.not_permitted", NewActor(), null, NewAuditOrigin(), Now, [fact]);
+
+        Assert.NotNull(entry.Details);
+        Assert.Equal(fact, Assert.Single(entry.Details));
+    }
+
     public static TheoryData<string, string> BrokenFacts() => new()
     {
         { "", "SHA256:abc" },

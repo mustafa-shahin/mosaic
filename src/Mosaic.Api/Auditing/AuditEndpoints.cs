@@ -22,7 +22,7 @@ public static class AuditEndpoints
         return endpoints;
     }
 
-    [AllowAnySignedIn]
+    [RequirePermission(CorePermissions.ViewAuditKey)]
     public static async Task<ApiResponse<PageResult<AuditEntryResult>>> Entries(
         ClaimsPrincipal user,
         [FromServices] ListAuditEntries listAuditEntries,
@@ -34,20 +34,20 @@ public static class AuditEndpoints
         [FromQuery(Name = AuditFilter.PersonParameter)] Guid? person = null,
         [FromQuery(Name = AuditFilter.FromParameter)] DateTimeOffset? from = null)
     {
-        var callerId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var callerId = user.CallerId();
         var request = new PageRequest { Page = page, PageSize = pageSize };
         var filter = new AuditFilter { Succeeded = succeeded, Action = action, Person = person, From = from };
 
         return ApiResponse.Ok(await listAuditEntries.HandleAsync(callerId, request, filter, cancellationToken));
     }
 
-    [AllowAnySignedIn]
+    [RequirePermission(CorePermissions.ViewAuditKey)]
     public static async Task<ApiResponse<AuditFilterChoices>> Filters(
         [FromServices] ListAuditFilterChoices listAuditFilterChoices,
         CancellationToken cancellationToken) =>
         ApiResponse.Ok(await listAuditFilterChoices.HandleAsync(cancellationToken));
 
-    [AllowAnySignedIn]
+    [RequirePermission(CorePermissions.ViewAuditKey)]
     public static async Task<ApiResponse<IReadOnlyList<AuditPersonResult>>> People(
         [FromServices] SearchAuditPeople searchAuditPeople,
         CancellationToken cancellationToken,

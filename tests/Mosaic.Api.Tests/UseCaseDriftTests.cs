@@ -11,7 +11,7 @@ public sealed class UseCaseDriftTests
 
     private static readonly string OwnPrefix = nameof(Mosaic) + ".";
 
-    // the one public method every use case has, and nothing else has
+    // the one public method every use case declares itself; an authorization handler only inherits one of this name
     private static readonly string Handle = nameof(SignInUser.HandleAsync);
 
     [Fact]
@@ -19,7 +19,7 @@ public sealed class UseCaseDriftTests
     {
         var ours = OurAssemblies();
         var useCases = typeof(Program).Assembly.GetTypes()
-            .Where(type => type.GetMethod(Handle, BindingFlags.Public | BindingFlags.Instance) is not null)
+            .Where(type => type.GetMethod(Handle, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly) is not null)
             .ToList();
 
         Assert.NotEmpty(useCases);

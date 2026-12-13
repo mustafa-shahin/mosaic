@@ -2,6 +2,7 @@ using System.Net;
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection;
 using Mosaic.Api.Authorization;
 using Mosaic.Api.Health;
 using Mosaic.Api.Identity.Registration;
@@ -11,7 +12,7 @@ namespace Mosaic.Api.Tests;
 public sealed class AccessDeclarationTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     // a rule attribute missing from this list makes every endpoint that uses it fail as undeclared
-    private static readonly Type[] AccessRules = [typeof(AllowAnonymousAttribute), typeof(AllowAnySignedInAttribute)];
+    private static readonly Type[] AccessRules = [typeof(AllowAnonymousAttribute), typeof(AllowAnySignedInAttribute), typeof(RequirePermissionAttribute)];
 
     // health and the rules cost no hash and take no input to guess, so the address's bucket is their only limit
     private static readonly MethodInfo[] AddressBucketOnly =
@@ -81,6 +82,19 @@ public sealed class AccessDeclarationTests(ApiFactory factory) : IClassFixture<A
             .Select(pair => Endpoints.Describe(pair.Endpoint, pair.Method));
 
         Assert.Empty(unlimited);
+    }
+
+    // a key typed wrong in an attribute would refuse every caller at the first request, so it is found here instead
+    [Fact]
+    public void EveryRequiredPermission_IsARegisteredKey()
+    {
+        var registry = factory.Services.GetRequiredService<PermissionRegistry>();
+
+        var unknown = Endpoints.Of(factory)
+            .Where(pair => pair.Method?.GetCustomAttribute<RequirePermissionAttribute>() is { } rule && !registry.IsRegistered(rule.Key))
+            .Select(pair => Endpoints.Describe(pair.Endpoint, pair.Method));
+
+        Assert.Empty(unknown);
     }
 
     // only the fallback policy closes a path that no endpoint declares

@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Mosaic.Contracts;
+using Mosaic.Contracts.Auditing;
 using Mosaic.Contracts.Identity;
+using Mosaic.Domain.Auditing;
 using Mosaic.Persistence;
 
 namespace Mosaic.Api.Tests.Identity.Registration;
@@ -76,6 +78,69 @@ public sealed class RegisterEndpointTests(PostgresFixture postgres, ApiFactory f
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(ErrorCodes.SetupTokenRequired, body!.Error!.Code);
+    }
+
+    [Fact]
+    public async Task WithoutAToken_TheRefusalSavesOneFailedRow()
+    {
+        await postgres.ResetAsync(Token);
+
+        var request = Request(UniqueEmail()) with { SetupToken = null };
+        var response = await Client().PostAsJsonAsync(Path, request, MosaicJson.Options, Token);
+
+        await AssertTheOnlyFailedRow(response, ErrorCodes.SetupTokenRequired, rowsInTheTable: 1);
+    }
+
+    [Fact]
+    public async Task AWrongToken_SavesOneFailedRow()
+    {
+        await postgres.ResetAsync(Token);
+
+        var request = Request(UniqueEmail()) with { SetupToken = "guessed" };
+        var response = await Client().PostAsJsonAsync(Path, request, MosaicJson.Options, Token);
+
+        await AssertTheOnlyFailedRow(response, ErrorCodes.SetupTokenInvalid, rowsInTheTable: 1);
+    }
+
+    [Fact]
+    public async Task ARequestThatFailsTheRules_SavesOneFailedRow()
+    {
+        await postgres.ResetAsync(Token);
+
+        var request = Request("not an address") with { Password = "short" };
+        var response = await Client().PostAsJsonAsync(Path, request, MosaicJson.Options, Token);
+
+        await AssertTheOnlyFailedRow(response, ErrorCodes.ValidationFailed, rowsInTheTable: 1);
+    }
+
+    // the owner's own registration is the first row, so the table holds two
+    [Fact]
+    public async Task OnceClaimed_ALaterRegistrationSavesOneFailedRow()
+    {
+        await postgres.ResetAsync(Token);
+
+        var client = Client();
+
+        await client.PostAsJsonAsync(Path, Request(UniqueEmail()), MosaicJson.Options, Token);
+
+        var response = await client.PostAsJsonAsync(Path, Request(UniqueEmail()), MosaicJson.Options, Token);
+
+        await AssertTheOnlyFailedRow(response, ErrorCodes.RegistrationClosed, rowsInTheTable: 2);
+    }
+
+    // nobody is signed in at a registration, so the row names no actor, and it carries the trace id of the answer
+    private async Task AssertTheOnlyFailedRow(HttpResponseMessage response, string errorCode, int rowsInTheTable)
+    {
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse>(MosaicJson.Options, Token);
+        var rows = await postgres.AuditRowsAsync(Token);
+        var refused = Assert.Single(rows, row => row.Outcome == AuditOutcome.Failed);
+
+        Assert.Equal(rowsInTheTable, rows.Count);
+        Assert.Equal(AuditActions.Register, refused.Action);
+        Assert.Equal(errorCode, refused.ErrorCode);
+        Assert.Null(refused.ActorId);
+        Assert.Null(refused.TargetType);
+        Assert.Equal(body!.TraceId, refused.CorrelationId);
     }
 
     private HttpClient Client() =>

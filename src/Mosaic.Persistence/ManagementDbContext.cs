@@ -4,6 +4,7 @@ using Mosaic.Domain.Identity;
 using Mosaic.Domain.Secrets;
 using Mosaic.Domain.Servers;
 using Mosaic.Domain.Settings;
+using Npgsql;
 
 namespace Mosaic.Persistence;
 
@@ -33,6 +34,10 @@ public sealed class ManagementDbContext(DbContextOptions<ManagementDbContext> op
 
         return SaveChangesAsync(cancellationToken);
     }
+
+    // true when a unique index refused the save; asked here, so no use case has to know a type of the database driver
+    public static bool IsUniqueViolation(DbUpdateException exception) =>
+        exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(ManagementDbContext).Assembly);

@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Mosaic.Api.Authorization;
 using Mosaic.Api.Identity.Sessions;
 using Mosaic.Contracts;
 using Mosaic.Contracts.Auditing;
@@ -133,6 +134,20 @@ public sealed class AuditEndpointsTests(PostgresFixture postgres, ApiFactory fac
         Assert.Equal(seeded.MemberId, Assert.Single(people).Id);
     }
 
+    // the log names people and their addresses, so each of its three answers needs core.audit.view
+    [Theory]
+    [InlineData(Entries)]
+    [InlineData(Filters)]
+    [InlineData(People)]
+    public async Task AMemberWithoutTheRole_IsRefused(string path)
+    {
+        var seeded = await Seed();
+
+        var response = await Get(Client(), path, seeded.OutsiderToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     // the people and their sessions are written straight to the database, so no sign-in adds a row to the log
     private async Task<Seeded> Seed()
     {
@@ -141,17 +156,25 @@ public sealed class AuditEndpointsTests(PostgresFixture postgres, ApiFactory fac
         var now = TimeProvider.System.GetUtcNow();
         var owner = User.CreateOwner(UniqueEmail(), "Bruce", "Wayne", "unused here", now);
         var member = User.CreateOwner(UniqueEmail(), "Clark", "Kent", "unused here", now);
+        var outsider = User.CreateOwner(UniqueEmail(), "Diana", "Prince", "unused here", now);
         var (ownerToken, ownerHash) = SessionTokenFormat.Create();
         var (memberToken, memberHash) = SessionTokenFormat.Create();
+        var (outsiderToken, outsiderHash) = SessionTokenFormat.Create();
         var match = AuditEntry.Succeeded(AuditActions.SignIn, ActorOf(member), TargetOf(member), Origin(), Monday.AddMinutes(30));
 
+        // the member reads the log through a role, and the outsider holds no role at all
         member.SetOwner(false);
+        member.AddRole(Role.Create("Auditors", null, [CorePermissions.ViewAudit], now));
+        outsider.SetOwner(false);
 
         await using var scope = postgres.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ManagementDbContext>();
 
-        context.Users.AddRange(owner, member);
-        context.SessionTokens.AddRange(SessionToken.Issue(owner, ownerHash, now), SessionToken.Issue(member, memberHash, now));
+        context.Users.AddRange(owner, member, outsider);
+        context.SessionTokens.AddRange(
+            SessionToken.Issue(owner, ownerHash, now),
+            SessionToken.Issue(member, memberHash, now),
+            SessionToken.Issue(outsider, outsiderHash, now));
         context.AuditEntries.AddRange(
             match,
             AuditEntry.Failed(AuditActions.SignIn, ErrorCodes.InvalidCredentials, null, TargetOf(member), Origin(), Monday.AddMinutes(40)),
@@ -161,7 +184,7 @@ public sealed class AuditEndpointsTests(PostgresFixture postgres, ApiFactory fac
 
         await context.SaveChangesAsync(Token);
 
-        return new Seeded(ownerToken, memberToken, member.Id, match.Id);
+        return new Seeded(ownerToken, memberToken, outsiderToken, member.Id, match.Id);
     }
 
     private static async Task<HttpResponseMessage> Get(HttpClient client, string path, string token)
@@ -187,5 +210,5 @@ public sealed class AuditEndpointsTests(PostgresFixture postgres, ApiFactory fac
 
     private static string UniqueEmail() => $"{Guid.CreateVersion7():N}@mosaic.test";
 
-    private sealed record Seeded(string OwnerToken, string MemberToken, Guid MemberId, Guid MatchId);
+    private sealed record Seeded(string OwnerToken, string MemberToken, string OutsiderToken, Guid MemberId, Guid MatchId);
 }

@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
+using Mosaic.Contracts;
 
 namespace Mosaic.Api.Identity.Sessions;
 
@@ -67,5 +68,14 @@ internal sealed class SessionAuthenticationHandler(
 
         // no error_description, so an expired session and a revoked one look the same
         Response.Headers.WWWAuthenticate = result.Failure is null ? Challenge : Challenge + InvalidToken;
+    }
+
+    // called by ASP.NET Core when a signed-in caller lacks a permission, after PermissionHandler said no.
+    // the code in the body lets the desktop say why, and without this method the 403 would be empty
+    protected override async Task HandleForbiddenAsync(AuthenticationProperties properties)
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+
+        await Context.WriteErrorAsync(new ApiError { Code = ErrorCodes.NotPermitted });
     }
 }

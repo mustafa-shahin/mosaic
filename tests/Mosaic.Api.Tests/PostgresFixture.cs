@@ -49,6 +49,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         await scope.ServiceProvider.GetRequiredService<ManagementDbContext>().Database
             .ExecuteSqlRawAsync("DELETE FROM users;" +
+            " DELETE FROM roles;" +
             " DELETE FROM instance_settings;" +
             " DELETE FROM audit_entries;" +
             " DELETE FROM ssh_keys;" +

@@ -56,8 +56,9 @@ public sealed class AuditEntry
         AuditActor? actor,
         AuditTarget? target,
         AuditOrigin origin,
-        DateTimeOffset now)
-        => Create(action, AuditOutcome.Failed, errorCode, actor, target, origin, now, null);
+        DateTimeOffset now,
+        IReadOnlyList<AuditDetail>? details = null)
+        => Create(action, AuditOutcome.Failed, errorCode, actor, target, origin, now, details);
 
     private static AuditEntry Create(
         string action,

@@ -23,7 +23,7 @@ public static class SshKeyEndpoints
         return endpoints;
     }
 
-    [AllowAnySignedIn]
+    [RequirePermission(CorePermissions.ManageServersKey)]
     public static async Task<JsonHttpResult<ApiResponse<SshKeyResult>>> GenerateSshKey(
         ClaimsPrincipal user,
         [FromServices] GenerateSshKey generateSshKey,
@@ -31,14 +31,14 @@ public static class SshKeyEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
-        var callerId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var callerId = user.CallerId();
 
         var result = await generateSshKey.HandleAsync(callerId, request, httpContext.AuditOrigin(), cancellationToken);
 
         return TypedResults.Json(ApiResponse.Ok(result), statusCode: StatusCodes.Status201Created);
     }
 
-    [AllowAnySignedIn]
+    [RequirePermission(CorePermissions.ViewServersKey)]
     public static async Task<ApiResponse<PageResult<SshKeyResult>>> ListSshKeys(
         [FromServices] ListSshKeys listSshKeys,
         CancellationToken cancellationToken,
