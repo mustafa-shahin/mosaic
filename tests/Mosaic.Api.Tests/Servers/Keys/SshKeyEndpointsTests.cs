@@ -96,6 +96,36 @@ public sealed class SshKeyEndpointsTests(PostgresFixture postgres, ApiFactory fa
         await AssertTheOnlyFailedRow(response, owner, rowsInTheTable: 2);
     }
 
+    // every request passes the check for a taken name before the first one saves, so only the unique index can
+    // refuse the others; each of them must still get the answer of a taken name, never an unexpected error
+    [Fact]
+    public async Task TheSameNameAtTheSameMoment_MakesOneKeyAndRefusesTheRest()
+    {
+        const int Requests = 10;
+
+        var ownerToken = await SessionOf(Owner());
+        var client = Client();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, Requests).Select(_ => Send(
+            client,
+            HttpMethod.Post,
+            ApiPaths.SshKeys,
+            ownerToken,
+            JsonContent.Create(new GenerateSshKeyRequest { Name = "Deploy key" }, options: MosaicJson.Options))));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        Assert.Equal(Requests - 1, responses.Count(response => response.StatusCode == HttpStatusCode.BadRequest));
+
+        var rows = await postgres.AuditRowsAsync(Token);
+
+        Assert.Single(rows, row => row.Outcome == AuditOutcome.Succeeded);
+        Assert.Equal(Requests - 1, rows.Count(row => row.Outcome == AuditOutcome.Failed));
+
+        await using var scope = postgres.CreateScope();
+
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<ManagementDbContext>().SshKeys.CountAsync(Token));
+    }
+
     // the owner passes without a role, so only a member whose permission comes from a role shows that the roles are loaded
     [Fact]
     public async Task AMemberWhoseRoleGrantsIt_GeneratesAKey()

@@ -42,13 +42,7 @@ public sealed class GenerateSshKey(
             var lowerName = trimmed.Name!.ToLowerInvariant();
             if (await database.SshKeys.AnyAsync(key => key.LowerName == lowerName, cancellationToken))
             {
-                var taken = new ValidationFailure
-                {
-                    PropertyName = nameof(trimmed.Name),
-                    ErrorCode = ErrorCodes.AlreadyTaken,
-                };
-
-                new ValidationResult([taken]).ThrowIfInvalid();
+                ThrowNameTaken();
             }
         }
         catch (MosaicException refusal)
@@ -85,7 +79,24 @@ public sealed class GenerateSshKey(
             AuditActions.GenerateSshKey, auditActor, auditTarget, auditOrigin, now,
             [new AuditDetail(AuditDetailNames.Fingerprint, sshKey.Fingerprint)]);
 
-        await database.SaveChangesAsync(auditEntry, cancellationToken);
+        try
+        {
+            await database.SaveChangesAsync(auditEntry, cancellationToken);
+        }
+        // another request saved the same name after the check above, so the unique index refused this save
+        catch (DbUpdateException refused) when (ManagementDbContext.IsUniqueViolation(refused))
+        {
+            // the key, its secret and the success row were not saved and still wait in the context;
+            // cleared, so the next save writes the refused row only and does not try them again
+            database.ChangeTracker.Clear();
+
+            var failedAuditEntry = AuditEntry.Failed(
+                AuditActions.GenerateSshKey, ErrorCodes.ValidationFailed, auditActor, target: null, auditOrigin, now);
+
+            await database.SaveChangesAsync(failedAuditEntry, cancellationToken);
+
+            ThrowNameTaken();
+        }
 
         return new SshKeyResult
         {
@@ -96,6 +107,18 @@ public sealed class GenerateSshKey(
             CreatedAt = sshKey.CreatedAt,
             PublicKey = sshKey.PublicKey,
         };
+    }
+
+    // one refusal for a name that the check finds taken and for one that the unique index refuses at the save
+    private static void ThrowNameTaken()
+    {
+        var taken = new ValidationFailure
+        {
+            PropertyName = nameof(GenerateSshKeyRequest.Name),
+            ErrorCode = ErrorCodes.AlreadyTaken,
+        };
+
+        new ValidationResult([taken]).ThrowIfInvalid();
     }
 
     // in NFC, so é typed as one character or as e plus an accent is the same name
