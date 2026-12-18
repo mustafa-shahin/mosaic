@@ -144,7 +144,7 @@
             <Button Classes="secondary" Content="{Binding Strings[filter.clear]}" Command="{Binding ClearFiltersCommand}" />
         </c:StateMessage>
 
-        <c:StateMessage Grid.Row="1" Grid.RowSpan="3" Icon="ErrorCircle" IsVisible="{Binding IsFailed}"
+        <c:StateMessage Grid.Row="1" Grid.RowSpan="3" Classes="failed" Icon="ErrorCircle" IsVisible="{Binding IsFailed}"
                         Title="{Binding Strings[audit.load_failed]}" Text="{Binding FailureText}">
             <Button Classes="secondary" Content="{Binding Strings[audit.try_again]}" Command="{Binding TryAgainCommand}" />
         </c:StateMessage>

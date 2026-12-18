@@ -76,6 +76,11 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+
+        <!-- the message of a failed load has the class failed, and only its icon turns red -->
+        <Style Selector="^.failed /template/ fi|SymbolIcon">
+            <Setter Property="Foreground" Value="{DynamicResource StatusBad}" />
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type c:StatusPill}" TargetType="c:StatusPill">
