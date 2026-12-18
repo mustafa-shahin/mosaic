@@ -175,11 +175,7 @@ public sealed partial class AuditLogViewModel(AuditApi api, Localizer strings, T
 
             if (response.Success && response.Data is { } page)
             {
-                Entries = AuditRow.ListFrom(page.Items, Strings);
-                CurrentPage = page.CurrentPage;
-                TotalPages = page.TotalPages;
-                PageSummary = SummaryOf(page);
-                State = StateOf(page);
+                ShowPage(page);
 
                 // choices that did not arrive earlier are asked for now that the server answers; Execute would cancel a load still on its way
                 if (!_choicesLoaded && !LoadChoicesCommand.IsRunning)
@@ -242,6 +238,16 @@ public sealed partial class AuditLogViewModel(AuditApi api, Localizer strings, T
 
     private static string LastDaysText(Localizer strings, int days) =>
         strings.Translate("filter.last_days", new Dictionary<string, string> { ["count"] = strings.Number(days) });
+
+    // puts a page on the screen; a load and the previewer's sample both call it, so it cannot be private
+    internal void ShowPage(PageResult<AuditEntryResult> page)
+    {
+        Entries = AuditRow.ListFrom(page.Items, Strings);
+        CurrentPage = page.CurrentPage;
+        TotalPages = page.TotalPages;
+        PageSummary = SummaryOf(page);
+        State = StateOf(page);
+    }
 
     // the places of the page's first and last row in the whole list, counted from 1
     private string SummaryOf(PageResult<AuditEntryResult> page)
