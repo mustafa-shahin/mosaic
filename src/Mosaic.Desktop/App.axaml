@@ -7,6 +7,7 @@
              xmlns:firstrun="using:Mosaic.Desktop.Shell.FirstRun"
              xmlns:signin="using:Mosaic.Desktop.Shell.SignIn"
              xmlns:audit="using:Mosaic.Desktop.Features.Auditing"
+             xmlns:servers="using:Mosaic.Desktop.Features.Servers.SshKeys"
              x:Class="Mosaic.Desktop.App"
              RequestedThemeVariant="Default">
     <!-- Overwritten at startup from settings. -->
@@ -36,6 +37,10 @@
 
         <DataTemplate DataType="audit:AuditLogViewModel">
             <audit:AuditLogView />
+        </DataTemplate>
+
+        <DataTemplate DataType="servers:SshKeysViewModel">
+            <servers:SshKeysView />
         </DataTemplate>
 
         <DataTemplate DataType="settings:SettingsViewModel">

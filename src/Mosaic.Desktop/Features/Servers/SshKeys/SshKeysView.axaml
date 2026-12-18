@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Mosaic.Desktop.Features.Servers.SshKeys"
+             xmlns:c="using:Mosaic.Desktop.Controls"
+             x:Class="Mosaic.Desktop.Features.Servers.SshKeys.SshKeysView"
+             x:DataType="vm:SshKeysViewModel"
+             mc:Ignorable="d" d:DesignWidth="1096" d:DesignHeight="752"
+             Design.DataContext="{x:Static vm:SshKeysDesignData.Ready}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Classes="tableHeader" IsVisible="{Binding ShowsColumns}">
+            <vm:SshKeyGrid>
+                <TextBlock Grid.Column="0" Classes="columnName" Text="{Binding Strings[ssh_keys.name]}" />
+                <TextBlock Grid.Column="1" Classes="columnName" Text="{Binding Strings[ssh_keys.type]}" />
+                <TextBlock Grid.Column="2" Classes="columnName" Text="{Binding Strings[ssh_keys.fingerprint]}" />
+                <TextBlock Grid.Column="3" Classes="columnName" Text="{Binding Strings[ssh_keys.created]}" />
+            </vm:SshKeyGrid>
+        </Border>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding PlaceholderRows}" IsVisible="{Binding IsLoading}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:Object">
+                    <Border Classes="tableRow">
+                        <vm:SshKeyGrid>
+                            <Border Grid.Column="0" Classes="placeholder" Width="120" />
+                            <Border Grid.Column="1" Classes="placeholder" Width="76" />
+                            <Border Grid.Column="2" Classes="placeholder" Width="300" />
+                            <Border Grid.Column="3" Classes="placeholder" Width="80" />
+                        </vm:SshKeyGrid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ListBox Grid.Row="1" Classes="table" ItemsSource="{Binding Keys}" IsVisible="{Binding IsReady}"
+                 Classes.reloading="{Binding LoadCommand.IsRunning}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SshKeyRow">
+                    <Border Classes="tableRow">
+                        <vm:SshKeyGrid>
+                            <TextBlock Grid.Column="0" Classes="cell" Text="{Binding Name}" />
+                            <TextBlock Grid.Column="1" Classes="cell quiet" Text="{Binding Type}" />
+                            <TextBlock Grid.Column="2" Classes="cell mono" Text="{Binding Fingerprint}" />
+                            <TextBlock Grid.Column="3" Classes="cell" Text="{Binding CreatedOn}" />
+                        </vm:SshKeyGrid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <c:Pager Grid.Row="2" Mode="Numbers" IsVisible="{Binding IsReady}"
+                 CurrentPage="{Binding CurrentPage}" TotalPages="{Binding TotalPages}"
+                 Summary="{Binding PageSummary}" Position="{Binding PagePosition}"
+                 PreviousText="{Binding Strings[pager.previous]}" NextText="{Binding Strings[pager.next]}"
+                 GoToCommand="{Binding LoadCommand}" />
+
+        <c:StateMessage Grid.Row="0" Grid.RowSpan="3" Icon="Key" IsVisible="{Binding IsEmpty}"
+                        Title="{Binding Strings[ssh_keys.empty_title]}" Text="{Binding Strings[ssh_keys.empty_text]}" />
+
+        <c:StateMessage Grid.Row="0" Grid.RowSpan="3" Classes="failed" Icon="ErrorCircle" IsVisible="{Binding IsFailed}"
+                        Title="{Binding Strings[ssh_keys.load_failed]}" Text="{Binding FailureText}">
+            <Button Classes="secondary" Content="{Binding Strings[ssh_keys.try_again]}" Command="{Binding TryAgainCommand}" />
+        </c:StateMessage>
+    </Grid>
+</UserControl>

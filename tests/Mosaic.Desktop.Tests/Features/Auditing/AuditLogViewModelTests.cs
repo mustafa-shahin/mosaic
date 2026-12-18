@@ -1,6 +1,7 @@
 using System.Net;
 using Mosaic.Contracts;
 using Mosaic.Contracts.Auditing;
+using Mosaic.Desktop.Controls;
 using Mosaic.Desktop.Features.Auditing;
 using Mosaic.Desktop.Localization;
 using Mosaic.Desktop.Services;

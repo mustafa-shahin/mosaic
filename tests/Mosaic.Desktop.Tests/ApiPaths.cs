@@ -2,10 +2,11 @@ using Mosaic.Contracts;
 using Mosaic.Contracts.Auditing;
 using Mosaic.Contracts.Health;
 using Mosaic.Contracts.Identity;
+using Mosaic.Contracts.Servers;
 
 namespace Mosaic.Desktop.Tests;
 
-// the paths built from the route constants; only AuthApiTests, AuditApiTests and HealthApiTests spell them out by hand
+// the paths built from the route constants; only the ApiTests classes of the services spell them out by hand
 internal static class ApiPaths
 {
     // relative to the server's address, as a typed client hands it to ApiClient
@@ -17,4 +18,6 @@ internal static class ApiPaths
     public const string Health = "/" + HealthRoutes.Health;
 
     public const string Audit = "/" + ApiVersions.V1Path + "/" + AuditRoutes.Prefix + "/";
+
+    public const string SshKeys = "/" + ApiVersions.V1Path + "/" + SshKeyRoutes.Prefix;
 }

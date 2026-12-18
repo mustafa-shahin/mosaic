@@ -5,4 +5,5 @@ public static class NavSections
 {
     public const string Overview = "overview";
     public const string Administration = "administration";
+    public const string Servers = "servers";
 }

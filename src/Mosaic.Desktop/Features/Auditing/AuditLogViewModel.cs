@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mosaic.Contracts;
 using Mosaic.Contracts.Auditing;
+using Mosaic.Desktop.Controls;
 using Mosaic.Desktop.Localization;
 using Mosaic.Desktop.Services.Auditing;
 

@@ -66,7 +66,7 @@ public sealed partial class DesignDataTests
     {
         var shell = ShellDesignData.Default;
 
-        Assert.Equal(2, shell.Sections.Count);
+        Assert.Equal(3, shell.Sections.Count);
         Assert.IsType<HealthViewModel>(shell.Current);
         Assert.Equal("nav.dashboard", shell.ActiveKey);
         Assert.False(string.IsNullOrWhiteSpace(shell.Initials));
