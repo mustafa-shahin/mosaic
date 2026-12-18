@@ -30,7 +30,7 @@ public sealed class AuditLogViewModelTests : IDisposable
         Assert.Equal(20, viewModel.Entries.Count);
         Assert.Equal(1, viewModel.CurrentPage);
         Assert.Equal(3, viewModel.TotalPages);
-        Assert.Equal("Showing 1 to 20 of 45", viewModel.PageSummary);
+        Assert.Equal("Entries 1 to 20 of 45", viewModel.PageSummary);
         Assert.Equal("Page 1 of 3", viewModel.PagePosition);
         Assert.Equal(["?page=1"], _server.EntryQueries);
     }
@@ -43,7 +43,7 @@ public sealed class AuditLogViewModelTests : IDisposable
         await viewModel.LoadCommand.ExecuteAsync(3);
 
         Assert.Equal(5, viewModel.Entries.Count);
-        Assert.Equal("Showing 41 to 45 of 45", viewModel.PageSummary);
+        Assert.Equal("Entries 41 to 45 of 45", viewModel.PageSummary);
         Assert.Equal("Page 3 of 3", viewModel.PagePosition);
     }
 

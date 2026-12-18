@@ -84,7 +84,7 @@ public class Pager : TemplatedControl
         set => SetValue(TotalPagesProperty, value);
     }
 
-    // the finished text at the start of the foot, such as "Showing 51 to 100 of 1,284"
+    // the finished text at the start of the foot, such as "Entries 51 to 100 of 1,284"
     public string? Summary
     {
         get => GetValue(SummaryProperty);

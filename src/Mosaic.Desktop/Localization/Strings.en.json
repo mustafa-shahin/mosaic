@@ -107,7 +107,7 @@
   "pager.next": "Next",
   "pager.position": "Page {page} of {count}",
   "pager.previous": "Previous",
-  "pager.summary": "Showing {from} to {to} of {total}",
+  "pager.summary": "Entries {from} to {to} of {total}",
   "settings.appearance": "Appearance",
   "settings.appearance_dark": "Dark",
   "settings.appearance_light": "Light",

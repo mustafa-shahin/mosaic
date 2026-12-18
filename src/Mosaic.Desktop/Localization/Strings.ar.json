@@ -107,7 +107,7 @@
   "pager.next": "التالي",
   "pager.position": "صفحة {page} من {count}",
   "pager.previous": "السابق",
-  "pager.summary": "عرض {from} إلى {to} من {total}",
+  "pager.summary": "العناصر {from} إلى {to} من {total}",
   "settings.appearance": "المظهر",
   "settings.appearance_dark": "داكن",
   "settings.appearance_light": "فاتح",
