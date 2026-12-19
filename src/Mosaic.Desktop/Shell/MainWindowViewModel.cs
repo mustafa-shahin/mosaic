@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Strings = Localizer.Load(language);
 
         // swap first, so nothing is ever bound to a shell that has been disposed
-        Current = Shell(standing.ActiveKey);
+        Current = Shell(standing.ActiveKey, standing.ClosedSectionKeys);
 
         standing.Dispose();
     }
@@ -116,12 +116,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _ => null
     };
 
-    private ShellViewModel Shell(string? startAt = null)
+    private ShellViewModel Shell(string? startAt = null, IReadOnlyList<string>? closedSectionKeys = null)
     {
         // the shell exists only while a session does, and it shows who holds it
         var person = _session.Current?.Person
             ?? throw new InvalidOperationException("The shell was asked for without a session.");
 
-        return new ShellViewModel(Strings, _composition, person, _signOut, startAt);
+        return new ShellViewModel(Strings, _composition, person, _signOut, startAt, closedSectionKeys);
     }
 }

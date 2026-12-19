@@ -51,5 +51,7 @@
 
   <!-- how long a part of the screen takes to arrive or to leave -->
   <sys:TimeSpan x:Key="MotionTime">0:0:0.15</sys:TimeSpan>
+  <!-- how long a part of the screen takes to glide to the new place the layout gives it -->
+  <sys:TimeSpan x:Key="MoveTime">0:0:0.25</sys:TimeSpan>
 
 </ResourceDictionary>

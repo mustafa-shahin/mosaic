@@ -25,11 +25,10 @@
                    LetterSpacing="-0.2" VerticalAlignment="Center" />
       </StackPanel>
 
-      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Sections}">
+      <ItemsControl DockPanel.Dock="Top" Classes="sidebarSections" ItemsSource="{Binding Sections}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="nav:NavSection">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="caption" Text="{Binding Caption}" Margin="10,12,10,6" />
+            <Expander Theme="{StaticResource SidebarSection}" Header="{Binding Caption}" IsExpanded="{Binding IsOpen}">
               <ItemsControl ItemsSource="{Binding Entries}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="nav:NavEntry">
@@ -52,7 +51,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
+            </Expander>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

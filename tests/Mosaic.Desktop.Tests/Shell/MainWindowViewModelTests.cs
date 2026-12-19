@@ -315,6 +315,25 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task SwitchLanguage_KeepsTheClosedSectionsClosed()
+    {
+        var main = Main(SetUp(HttpStatusCode.OK, SignInBodies.Accepted));
+
+        await SignIn(main);
+
+        var standing = Assert.IsType<ShellViewModel>(main.Current);
+
+        standing.Sections.Single(section => section.Key == NavSections.Servers).IsOpen = false;
+
+        main.SwitchLanguage(German);
+
+        var rebuilt = Assert.IsType<ShellViewModel>(main.Current);
+
+        Assert.NotSame(standing, rebuilt);
+        Assert.Equal([NavSections.Servers], rebuilt.ClosedSectionKeys);
+    }
+
+    [Fact]
     public async Task SwitchLanguage_KeepsTheSessionAndThePerson()
     {
         var main = Main(SetUp(HttpStatusCode.OK, SignInBodies.Accepted));

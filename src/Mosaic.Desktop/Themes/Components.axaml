@@ -288,6 +288,74 @@
         </Style>
     </ControlTheme>
 
+    <!-- a sidebar section's caption as its button, with an arrow after the caption that points down while it is open -->
+    <ControlTheme x:Key="SidebarSectionHeader" TargetType="ToggleButton">
+        <!-- transparent and not empty, so the space between the caption and the arrow takes the click too -->
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+        <!-- the caption style's values; that style is not used, its class would block the hover colour -->
+        <Setter Property="FontSize" Value="{DynamicResource CaptionSize}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="0.8" />
+        <Setter Property="Padding" Value="10,12,10,8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <DockPanel>
+                        <fi:SymbolIcon Name="Arrow" DockPanel.Dock="Right" Symbol="ChevronRight" FontSize="12"
+                                       Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                        <!-- takes the button's colour, because the style for every TextBlock would paint it dark -->
+                        <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+
+        <Style Selector="^ /template/ fi|SymbolIcon#Arrow">
+            <Setter Property="RenderTransform" Value="rotate(0deg)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource MotionTime}" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="^:checked /template/ fi|SymbolIcon#Arrow">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+        </Style>
+
+        <!-- RTL mirrors the layout and the turn, but not the icon itself; from the left arrow the turn ends pointing down -->
+        <Style Selector="^[FlowDirection=RightToLeft] /template/ fi|SymbolIcon#Arrow">
+            <Setter Property="Symbol" Value="ChevronLeft" />
+        </Style>
+    </ControlTheme>
+
+    <!-- a section of the sidebar: its caption is the button that opens and closes the entries below it -->
+    <ControlTheme x:Key="SidebarSection" TargetType="Expander">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <ToggleButton DockPanel.Dock="Top"
+                                  Theme="{StaticResource SidebarSectionHeader}"
+                                  Content="{TemplateBinding Header}"
+                                  IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                    <c:Reveal Classes="fade" IsOpen="{TemplateBinding IsExpanded}"
+                              LeaveTime="{StaticResource MotionTime}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </c:Reveal>
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
     <!-- 2x2 tiles, 13 wide with a 2 gutter, on a 32 grid, as in mosaic-256.png -->
     <ControlTheme x:Key="{x:Type c:MosaicMark}" TargetType="c:MosaicMark">
         <Setter Property="Width" Value="26" />

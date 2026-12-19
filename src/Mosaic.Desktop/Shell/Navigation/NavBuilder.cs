@@ -23,7 +23,7 @@ internal static class NavBuilder
                 }
             }
 
-            sections.Add(new NavSection(strings.Translate(section.CaptionKey), entries));
+            sections.Add(new NavSection(strings.Translate(section.CaptionKey), entries, section.Key));
         }
 
         return sections;

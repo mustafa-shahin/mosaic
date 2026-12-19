@@ -14,7 +14,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SignOut _signOut;
 
     public ShellViewModel(
-        Localizer strings, DesktopComposition composition, SessionResult person, SignOut signOut, string? startAt = null)
+        Localizer strings, DesktopComposition composition, SessionResult person, SignOut signOut, string? startAt = null,
+        IReadOnlyList<string>? closedSectionKeys = null)
     {
         Strings = strings;
         Sections = NavBuilder.Build(composition, strings);
@@ -29,6 +30,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         opening.IsActive = true;
         Current = opening.Open(strings);
+
+        // after sign-in there is no list; ??= then puts an empty one in its place, so no section gets closed
+        closedSectionKeys ??= [];
+
+        // the sections the old shell had closed stay closed after a language change
+        foreach (var section in Sections)
+        {
+            section.IsOpen = !closedSectionKeys.Contains(section.Key);
+        }
     }
 
     public Localizer Strings { get; }
@@ -37,6 +47,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     // Passed back as startAt when the shell is rebuilt after a language change.
     public string ActiveKey => Active?.Key ?? string.Empty;
+
+    // passed back as closedSectionKeys after a language change; [.. ] puts the closed sections' keys into a new list
+    public IReadOnlyList<string> ClosedSectionKeys => [.. Sections.Where(section => !section.IsOpen).Select(section => section.Key)];
 
     [ObservableProperty]
     public partial ObservableObject Current { get; set; }

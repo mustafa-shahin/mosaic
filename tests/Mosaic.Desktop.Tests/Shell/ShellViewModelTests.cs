@@ -37,16 +37,17 @@ public sealed class ShellViewModelTests : IDisposable
     private SignOut SignOutOver(HttpMessageHandler handler) =>
         new(new AuthApi(new ApiClient(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, _session)), _session);
 
-    private ShellViewModel Shell(string? startAt = null) => Shell(_strings, startAt);
+    private ShellViewModel Shell(string? startAt = null, IReadOnlyList<string>? closedSectionKeys = null) =>
+        Shell(_strings, startAt, closedSectionKeys);
 
     // the real composition, so a broken one fails here before a user meets it after signing in
-    private ShellViewModel Shell(Localizer strings, string? startAt = null)
+    private ShellViewModel Shell(Localizer strings, string? startAt = null, IReadOnlyList<string>? closedSectionKeys = null)
     {
         var api = new ApiClient(new HttpClient(_network) { BaseAddress = new Uri("http://localhost") }, _session);
         var store = new SettingsStore(_folder);
         var services = new DesktopServices(api, store, SignOutOver(_network), new LanguageChoice(store, strings.Language));
 
-        return new ShellViewModel(strings, CoreComposition.Build(services), _person, SignOutOver(_network), startAt);
+        return new ShellViewModel(strings, CoreComposition.Build(services), _person, SignOutOver(_network), startAt, closedSectionKeys);
     }
 
     private ShellViewModel ShellOf(DesktopComposition composition) =>
@@ -100,6 +101,25 @@ public sealed class ShellViewModelTests : IDisposable
 
         Assert.IsType<HealthViewModel>(rebuilt.Current);
         Assert.Equal("nav.dashboard", rebuilt.ActiveKey);
+    }
+
+    [Fact]
+    public void Sections_OnStart_AreAllOpen()
+    {
+        var shell = Shell();
+
+        Assert.All(shell.Sections, section => Assert.True(section.IsOpen));
+    }
+
+    // the keys MainWindowViewModel hands back when a language change rebuilds the shell
+    [Fact]
+    public void ClosedSectionKeys_CloseOnlyTheSectionsTheyName()
+    {
+        var shell = Shell(closedSectionKeys: [NavSections.Servers]);
+        var openKeys = shell.Sections.Where(section => section.IsOpen).Select(section => section.Key);
+
+        Assert.Equal([NavSections.Overview, NavSections.Administration], openKeys);
+        Assert.Equal([NavSections.Servers], shell.ClosedSectionKeys);
     }
 
     [Fact]

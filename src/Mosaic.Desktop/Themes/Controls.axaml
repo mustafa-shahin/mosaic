@@ -251,6 +251,20 @@
         <Setter Property="Margin" Value="{DynamicResource DetailsPanelRoom}" />
     </Style>
 
+    <!-- a Reveal with this class fades in when it opens and fades out before it closes -->
+    <Style Selector="Border.fade">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{StaticResource MotionTime}" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Border.fade:open">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
     <Style Selector="Border.detailsField">
         <Setter Property="Padding" Value="0,10" />
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineFaint}" />
@@ -303,6 +317,17 @@
         <Setter Property="Width" Value="36" />
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- the list clips at its own edge by default, and a section that glides up starts below that edge -->
+    <Style Selector="ItemsControl.sidebarSections">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+
+    <!-- a section glides when one above it opens or closes, in the sidebar's colour so it covers what it passes -->
+    <Style Selector="ItemsControl.sidebarSections > ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSidebar}" />
+        <Setter Property="c:Glide.Time" Value="{StaticResource MoveTime}" />
     </Style>
 
     <!-- The active indicator bar lives in SidebarView.axaml so it mirrors correctly in RTL. -->
